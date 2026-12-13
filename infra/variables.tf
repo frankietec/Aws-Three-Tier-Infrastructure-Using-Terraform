@@ -15,17 +15,7 @@ variable "environment" {
   type        = string
 }
 
-variable "kubernetes_host" {
-  description = "EKS API server endpoint used for Kubernetes and Helm providers. Provide only in the post-cluster phase."
-  type        = string
-  default     = ""
-}
 
-variable "kubernetes_cluster_ca_certificate" {
-  description = "Base64-encoded cluster CA certificate for the Kubernetes provider. Provide only in the post-cluster phase."
-  type        = string
-  default     = ""
-}
 
 
 
@@ -65,11 +55,6 @@ variable "eks_node_groups" {
   type        = map(any)
 }
 
-variable "deploy_kubernetes_resources" {
-  description = "Whether to create Kubernetes and Helm resources after the EKS cluster is ready"
-  type        = bool
-  default     = false
-}
 
 ############################################
 # RDS Database Settings
