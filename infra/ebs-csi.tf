@@ -58,26 +58,3 @@ resource "aws_eks_addon" "ebs_csi_driver" {
   ]
 }
 
-# Use a CSI-backed gp3 class explicitly rather than relying on the legacy
-# in-tree gp2 default.
-resource "kubernetes_storage_class_v1" "ebs_gp3" {
-  count    = var.deploy_kubernetes_resources ? 1 : 0
-  provider = kubernetes.post_eks
-
-  metadata {
-    name = "gp3"
-  }
-
-  storage_provisioner    = "ebs.csi.aws.com"
-  reclaim_policy         = "Delete"
-  volume_binding_mode    = "WaitForFirstConsumer"
-  allow_volume_expansion = true
-
-  parameters = {
-    type      = "gp3"
-    fsType    = "ext4"
-    encrypted = "true"
-  }
-
-  depends_on = [aws_eks_addon.ebs_csi_driver]
-}
