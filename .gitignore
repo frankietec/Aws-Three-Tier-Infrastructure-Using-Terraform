@@ -41,7 +41,6 @@ frontend/build/
 **/node_modules/
 
 infra/.terraform/
-infra/.terraform.lock.hcl
 
 
 **/.terraform/*
@@ -50,3 +49,17 @@ infra/.terraform.lock.hcl
 crash.log
 crash.*.log
 **/.terraform/*
+
+# Terraform sensitive local configuration
+infra/terraform.tfvars
+infra/*.tfplan
+infra/tfplan*
+infra/destroy.tfplan
+infra/state-review.json
+infra/*review*.json
+infra/kubeconfig
+
+# Terraform state and local working files
+*.tfstate
+*.tfstate.*
+infra/.terraform/
