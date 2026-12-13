@@ -1,6 +1,6 @@
 resource "aws_ecr_repository" "frontend" {
   name         = "${var.environment}-frontend"
-  force_delete = true
+  force_delete = false
 
   image_tag_mutability = "MUTABLE"
 
