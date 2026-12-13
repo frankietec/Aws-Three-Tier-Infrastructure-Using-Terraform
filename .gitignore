@@ -63,3 +63,14 @@ infra/kubeconfig
 *.tfstate
 *.tfstate.*
 infra/.terraform/
+
+# Additional Terraform sensitive files
+*.tfstate
+*.tfstate.*
+*.tfplan
+**/tfplan*
+**/destroy.tfplan
+**/*review*.json
+**/state-review.json
+**/kubeconfig
+**/terraform.tfvars
