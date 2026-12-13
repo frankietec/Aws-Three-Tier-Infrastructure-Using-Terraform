@@ -87,3 +87,21 @@ output "root_domain_full_record" {
   description = "Full Route53 record object for the root domain"
   value       = var.deploy_kubernetes_resources ? aws_route53_record.root[0] : null
 }
+
+# Values consumed by the separate Kubernetes Terraform root
+output "rds_connection" {
+  description = "Sensitive PostgreSQL connection details for the Kubernetes root"
+  value = {
+    username = var.rds_username
+    password = var.rds_password
+    host     = aws_db_instance.postgres.address
+    port     = aws_db_instance.postgres.port
+    dbname   = var.rds_dbname
+  }
+  sensitive = true
+}
+
+output "route53_zone_id" {
+  description = "Route 53 hosted zone ID for the application domain"
+  value       = aws_route53_zone.r53_zone.zone_id
+}
