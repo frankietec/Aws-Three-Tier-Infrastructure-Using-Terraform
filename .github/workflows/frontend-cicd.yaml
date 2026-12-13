@@ -24,7 +24,7 @@ permissions:
 env:
   AWS_REGION: us-east-1
   IMAGE_NAME: frontend
-  MANIFEST_FILE: app-manifest/frontend-deployment.yaml
+  MANIFEST_FILE: gitops/app/frontend-deployment.yaml
   VITE_API_URL: https://api.fkvr.xyz
 
 jobs:
