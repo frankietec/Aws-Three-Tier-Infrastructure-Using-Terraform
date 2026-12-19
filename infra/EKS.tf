@@ -1,19 +1,22 @@
+
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "19.15.1"
 
   # Cluster identity
-  cluster_name                   = "${var.project_name}-${var.environment}-cluster"
-  cluster_version                = "1.35"
-  cluster_endpoint_public_access = true
-  enable_irsa                    = true
+  cluster_name                            = "${var.project_name}-${var.environment}-cluster"
+  cluster_version                         = "1.35"
+  cluster_endpoint_public_access          = true
+  cluster_endpoint_public_access_cidrs    = ["49.226.243.84/32"]
+  enable_irsa                             = true
 
   # Networking
   vpc_id                   = module.vpc.vpc_id
-  subnet_ids               = module.vpc.private_subnets # worker node subnets
-  control_plane_subnet_ids = module.vpc.intra_subnets   # control plane/infra subnets
+  subnet_ids               = module.vpc.private_subnets
+  control_plane_subnet_ids = module.vpc.intra_subnets
 
-  # Security Group Rules: Allow all node-to-node and pod-to-pod traffic across subnets
+  # Security Group Rules
+  # Allow node-to-node and pod-to-pod traffic within the VPC
   node_security_group_additional_rules = {
     ingress_cluster_cni = {
       description = "Allow all intra-cluster node and pod traffic across VPC subnets"
@@ -25,22 +28,21 @@ module "eks" {
     }
   }
 
-  # Explicitly manage core addons
+  # Core EKS Add-ons
   cluster_addons = {
     coredns    = { most_recent = true }
     kube-proxy = { most_recent = true }
     vpc-cni    = { most_recent = true }
   }
 
-  # Avoid managing the aws-auth configmap with the Kubernetes provider here.
-  # The provider is configured separately in Providers.tf and the EKS module
-  # should not create a second Kubernetes dependency cycle in CI.
+  # Avoid managing aws-auth ConfigMap through the Kubernetes provider
   manage_aws_auth_configmap = false
   create_aws_auth_configmap = false
 
-  # Node groups defined by variable
+  # EKS Managed Node Groups
   eks_managed_node_groups = var.eks_node_groups
 
+  # Resource Tags
   tags = {
     Project = var.project_name
     Env     = var.environment
