@@ -15,19 +15,6 @@ module "eks" {
   subnet_ids               = module.vpc.private_subnets
   control_plane_subnet_ids = module.vpc.intra_subnets
 
-  # Security Group Rules
-  # Allow node-to-node and pod-to-pod traffic within the VPC
-  node_security_group_additional_rules = {
-    ingress_cluster_cni = {
-      description = "Allow all intra-cluster node and pod traffic across VPC subnets"
-      protocol    = "-1"
-      from_port   = 0
-      to_port     = 0
-      type        = "ingress"
-      cidr_blocks = [module.vpc.vpc_cidr_block]
-    }
-  }
-
   # Core EKS Add-ons
   cluster_addons = {
     coredns    = { most_recent = true }
