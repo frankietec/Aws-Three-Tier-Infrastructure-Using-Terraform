@@ -1,12 +1,14 @@
-# RDS (Postgres) in private subnets
+
+# RDS (PostgreSQL) in private subnets
 #
-# - RDS Subnet Group uses private subnets from the VPC module.
-# - The DB instance is created in the private subnets and attached to the EKS
-#   cluster's security group (so pods running on nodes can reach it).
-# - All DB properties are parameterized.
+# - Database deployed in private subnets.
+# - Access restricted to the EKS node security group.
+# - Storage encryption enabled.
+# - Automated backups retained for 7 days.
+# - Final snapshot required before deletion.
+# - Deletion protection enabled.
 
-
-# Subnet group (required for RDS in a VPC)
+# RDS subnet group
 resource "aws_db_subnet_group" "rds_subnets" {
   name       = "${var.project_name}-${var.environment}-rds-subnet-group"
   subnet_ids = module.vpc.private_subnets
@@ -17,14 +19,14 @@ resource "aws_db_subnet_group" "rds_subnets" {
   }
 }
 
-#RDS Security group
+# RDS security group
 resource "aws_security_group" "rds_sg" {
   name        = "${var.project_name}-${var.environment}-rds-sg"
-  description = "Allow EKS nodes to access Postgres"
+  description = "Allow PostgreSQL access from EKS nodes"
   vpc_id      = module.vpc.vpc_id
 
   ingress {
-    description     = "Postgres from EKS nodes"
+    description     = "PostgreSQL from EKS nodes"
     from_port       = 5432
     to_port         = 5432
     protocol        = "tcp"
@@ -44,22 +46,35 @@ resource "aws_security_group" "rds_sg" {
   }
 }
 
-
 # RDS PostgreSQL instance
 resource "aws_db_instance" "postgres" {
-  identifier           = "${var.project_name}-${var.environment}-rds"
-  engine               = "postgres"
-  engine_version       = "16.11"
-  instance_class       = var.rds_instance_type
-  allocated_storage    = var.rds_allocated_storage
-  db_name              = var.rds_dbname
-  username             = var.rds_username
-  password             = var.rds_password
-  port                 = var.rds_port
-  skip_final_snapshot  = true
-  db_subnet_group_name = aws_db_subnet_group.rds_subnets.name
+  identifier        = "${var.project_name}-${var.environment}-rds"
+  engine            = "postgres"
+  engine_version    = "16.11"
+  instance_class    = var.rds_instance_type
+  allocated_storage = var.rds_allocated_storage
 
+  db_name  = var.rds_dbname
+  username = var.rds_username
+  password = var.rds_password
+  port     = var.rds_port
+
+  # Network security
+  db_subnet_group_name   = aws_db_subnet_group.rds_subnets.name
   vpc_security_group_ids = [aws_security_group.rds_sg.id]
+  publicly_accessible    = false
+
+  # Storage security
+  storage_encrypted = true
+
+  # Backup protection
+  backup_retention_period = 7
+  copy_tags_to_snapshot   = true
+
+  # Deletion protection
+  deletion_protection       = true
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "${var.project_name}-${var.environment}-rds-final"
 
   tags = {
     Project = var.project_name
