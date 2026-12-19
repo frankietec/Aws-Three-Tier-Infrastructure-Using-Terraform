@@ -68,7 +68,7 @@ resource "aws_db_instance" "postgres" {
   storage_encrypted = true
 
   # Backup protection
-  backup_retention_period = 7
+  backup_retention_period = 1
   copy_tags_to_snapshot   = true
 
   # Deletion protection
