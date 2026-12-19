@@ -4,11 +4,11 @@ module "eks" {
   version = "19.15.1"
 
   # Cluster identity
-  cluster_name                            = "${var.project_name}-${var.environment}-cluster"
-  cluster_version                         = "1.35"
-  cluster_endpoint_public_access          = true
-  cluster_endpoint_public_access_cidrs    = ["49.226.243.84/32"]
-  enable_irsa                             = true
+  cluster_name                         = "${var.project_name}-${var.environment}-cluster"
+  cluster_version                      = "1.35"
+  cluster_endpoint_public_access       = true
+  cluster_endpoint_public_access_cidrs = ["49.226.243.84/32"]
+  enable_irsa                          = true
 
   # Networking
   vpc_id                   = module.vpc.vpc_id
